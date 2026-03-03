@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #DC2626;
+  --color-primary-light: #EF4444;
+  --color-primary-dark: #991B1B;
+  --color-background-light: #F9FAFB;
+  --color-surface-light: #FFFFFF;
+  --color-background-dark: #000000;
+  --color-surface-dark: #111111;
+  --color-text-main-light: #111827;
+  --color-text-sec-light: #4B5563;
+  --color-text-main-dark: #FFFFFF;
+  --color-text-sec-dark: #D1D5DB;
+  --color-sidebar-bg: #000000;
+  --color-accent-red: #DC2626;
+
+  --font-sans: var(--font-sans);
+
+  --radius-DEFAULT: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  @keyframes shake {
+
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+
+    25% {
+      transform: rotate(-15deg);
+    }
+
+    75% {
+      transform: rotate(15deg);
+    }
+  }
+}
+
+@layer base {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #D1D5DB;
+    border-radius: 3px;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: #4B5563;
+  }
+}
+
+@layer utilities {
+  .bg-pattern-dots {
+    background-image: radial-gradient(#D1D5DB 1px, transparent 1px);
+    background-size: 4px 4px;
+  }
+
+  .bg-pattern-lines {
+    background: repeating-linear-gradient(45deg,
+        #E5E7EB,
+        #E5E7EB 2px,
+        transparent 2px,
+        transparent 8px);
+  }
+
+  .dark .bg-pattern-lines {
+    background: repeating-linear-gradient(45deg,
+        #374151,
+        #374151 2px,
+        transparent 2px,
+        transparent 8px);
+  }
+}
