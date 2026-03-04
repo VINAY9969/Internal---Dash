@@ -10,7 +10,7 @@ export default function Dashboard() {
   const [stats, setStats] = useState({
     total: 0,
     completed: 0,
-    inProgress: 0,
+    missed: 0,
     pending: 0
   });
   const [teamActivity, setTeamActivity] = useState<any[]>([]);
@@ -79,18 +79,28 @@ export default function Dashboard() {
       const { data: allTasks } = await supabase.from('tasks').select('*, profiles:assignee_id(name, avatar)').order('created_at', { ascending: false });
 
       if (allTasks) {
+        const todayStr = new Date().toISOString().split('T')[0];
+
         setStats({
           total: allTasks.length,
           completed: allTasks.filter(t => t.status === 'Completed').length,
-          inProgress: allTasks.filter(t => t.status === 'In Progress').length,
+          missed: allTasks.filter(t => t.status === 'Pending' && t.due_date && t.due_date < todayStr).length,
           pending: allTasks.filter(t => t.status === 'Pending').length,
         });
 
+        // Override status to Missed for UI mapping
+        const mappedTasks = allTasks.map(t => {
+          if (t.status === "Pending" && t.due_date && t.due_date < todayStr) {
+            return { ...t, status: "Missed" };
+          }
+          return t;
+        });
+
         // Get unique team activity (up to 4)
-        setTeamActivity(allTasks.slice(0, 4));
+        setTeamActivity(mappedTasks.slice(0, 4));
 
         // Get recent tasks for sidebar (up to 5)
-        setRecentTasks(allTasks.filter(t => t.status !== 'Completed').slice(0, 5));
+        setRecentTasks(mappedTasks.filter(t => t.status !== 'Completed').slice(0, 5));
       }
 
       // Fetch up to 5 upcoming meetings
@@ -166,7 +176,7 @@ export default function Dashboard() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Completed": return "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300";
-      case "In Progress": return "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300";
+      case "Missed": return "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300";
       case "Pending":
       default: return "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300";
     }
@@ -198,8 +208,8 @@ export default function Dashboard() {
       {/* Notification Banner */}
       {notification && (
         <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 text-sm font-medium transition-all ${notification.type === 'error'
-            ? 'bg-red-50 text-red-600 border border-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-900/50'
-            : 'bg-green-50 text-green-600 border border-green-100 dark:bg-green-900/20 dark:text-green-400 dark:border-green-900/50'
+          ? 'bg-red-50 text-red-600 border border-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-900/50'
+          : 'bg-green-50 text-green-600 border border-green-100 dark:bg-green-900/20 dark:text-green-400 dark:border-green-900/50'
           }`}>
           <span className="material-icons-round">
             {notification.type === 'error' ? 'error_outline' : 'check_circle'}
@@ -242,16 +252,16 @@ export default function Dashboard() {
         </div>
         <div className="bg-surface-light dark:bg-surface-dark rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-md transition-shadow">
           <div className="flex justify-between items-start mb-4">
-            <h3 className="font-medium text-gray-600 dark:text-gray-300">In Progress</h3>
+            <h3 className="font-medium text-gray-600 dark:text-gray-300">Missed</h3>
             <div className="w-8 h-8 border border-gray-200 dark:border-gray-600 rounded-full flex items-center justify-center text-gray-400">
               <span className="material-icons-round text-sm -rotate-45">arrow_forward</span>
             </div>
           </div>
           <div>
-            <div className="text-4xl font-bold mb-2 text-gray-900 dark:text-white">{stats.inProgress}</div>
-            <div className="flex items-center gap-2 text-xs text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/30 w-fit px-2 py-1 rounded-lg">
-              <span className="material-icons-round text-[10px]">sync</span>
-              <span>Currently Active</span>
+            <div className="text-4xl font-bold mb-2 text-gray-900 dark:text-white">{stats.missed}</div>
+            <div className="flex items-center gap-2 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 w-fit px-2 py-1 rounded-lg">
+              <span className="material-icons-round text-[10px]">warning</span>
+              <span>Overdue Tasks</span>
             </div>
           </div>
         </div>

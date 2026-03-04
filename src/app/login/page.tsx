@@ -33,13 +33,20 @@ export default async function LoginPage(props: { searchParams: Promise<{ error?:
         const name = formData.get('name') as string
         const supabase = await createClient()
 
+        const headersList = await require('next/headers').headers()
+        const origin = headersList.get('origin') || headersList.get('host') || 'http://localhost:3000'
+
+        // if origin doesn't include http/https (like when using host), prepend it
+        const baseUrl = origin.startsWith('http') ? origin : `https://${origin}`
+
         const { error } = await supabase.auth.signUp({
             email,
             password,
             options: {
                 data: {
                     full_name: name,
-                }
+                },
+                emailRedirectTo: `${baseUrl}/auth/callback`,
             }
         })
 
