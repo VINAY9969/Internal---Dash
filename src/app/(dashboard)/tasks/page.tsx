@@ -231,10 +231,10 @@ export default function TasksPage() {
                     </p>
                 </div>
                 {currentUser.role === 'Admin' && (
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 w-full md:w-auto mt-2 md:mt-0">
                         <button
                             onClick={() => setIsAdding(!isAdding)}
-                            className="px-5 py-2.5 bg-primary hover:bg-primary-light text-white rounded-full font-medium shadow-lg shadow-primary/30 flex items-center gap-2 transition-all"
+                            className="w-full sm:w-auto justify-center px-5 py-2.5 bg-primary hover:bg-primary-light text-white rounded-full font-medium shadow-lg shadow-primary/30 flex items-center gap-2 transition-all"
                         >
                             <span className="material-icons-round text-lg">{isAdding ? 'close' : 'add'}</span>
                             {isAdding ? 'Cancel' : 'Add Task'}
@@ -364,7 +364,7 @@ export default function TasksPage() {
                                         </button>
 
                                         <div className="flex-1 min-w-0 flex flex-col justify-center">
-                                            <div className="flex items-start justify-between gap-2 mb-1">
+                                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-1">
                                                 <h4 className={`text-base font-bold truncate ${task.status === 'Completed' ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>
                                                     {task.title}
                                                 </h4>
@@ -456,7 +456,7 @@ export default function TasksPage() {
                                         </div>
 
                                         <div className="flex-1 min-w-0 flex flex-col justify-center">
-                                            <div className="flex items-start justify-between gap-2 mb-1">
+                                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-1">
                                                 <h4 className="text-base font-bold truncate text-gray-500 line-through dark:text-gray-400">
                                                     {task.title}
                                                 </h4>

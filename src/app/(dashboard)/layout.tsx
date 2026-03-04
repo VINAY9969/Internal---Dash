@@ -26,8 +26,8 @@ export default async function DashboardLayout({
 
             <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
                 {/* Header */}
-                <header className="h-20 bg-background-light dark:bg-background-dark flex items-center justify-between px-8 py-4 shrink-0 z-10">
-                    <div className="flex-1 max-w-lg">
+                <header className="h-20 bg-background-light dark:bg-background-dark flex items-center justify-between px-4 md:px-8 py-4 shrink-0 z-10">
+                    <div className="flex-1 max-w-lg hidden md:block">
                         <div className="relative group">
                             <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                                 <span className="material-icons-outlined text-xl">search</span>
@@ -38,14 +38,18 @@ export default async function DashboardLayout({
                             </div>
                         </div>
                     </div>
-                    <div className="flex items-center gap-4 ml-6">
+                    <div className="md:hidden flex items-center gap-2">
+                        <img src="/logo.png" alt="Dashboard Logo" className="h-8 w-auto object-contain" />
+                        <span className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">Project V</span>
+                    </div>
+                    <div className="flex items-center gap-4 ml-auto md:ml-6">
                         <NotificationBell />
                         <div className="h-8 w-[1px] bg-gray-300 dark:bg-gray-700 mx-1"></div>
                         <UserMenu profile={profile} email={user?.email} />
                     </div>
                 </header>
 
-                <div className="flex-1 overflow-y-auto px-8 pb-8 scroll-smooth">
+                <div className="flex-1 overflow-y-auto px-4 pb-24 md:px-8 md:pb-8 scroll-smooth">
                     {children}
                 </div>
             </main>

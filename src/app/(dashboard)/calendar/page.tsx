@@ -108,9 +108,9 @@ export default function CalendarPage() {
                     <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your schedule and deadlines.</p>
                 </div>
 
-                <div className="flex flex-col items-end gap-3">
+                <div className="flex flex-col items-start md:items-end gap-3 w-full md:w-auto">
                     {/* Month Stats Bar */}
-                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
                         <span className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-lg border border-gray-200 dark:border-gray-700">
                             <span className="material-icons-outlined text-sm">task_alt</span>
                             Tasks: {statsTasksCount}
@@ -126,7 +126,7 @@ export default function CalendarPage() {
                     </div>
 
                     {/* Navigation */}
-                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 p-1.5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 w-fit">
+                    <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-gray-800 p-1.5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 w-full sm:w-fit">
                         <button
                             onClick={prevMonth}
                             className="p-2 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition-all text-gray-600 dark:text-gray-300"
@@ -273,9 +273,11 @@ export default function CalendarPage() {
                         </div>
                     </div>
                 )}
-                <div className="calendar-container">
-                    {renderDays()}
-                    {renderCells()}
+                <div className="overflow-x-auto pb-4 scrollbar-hide">
+                    <div className="min-w-[768px] calendar-container">
+                        {renderDays()}
+                        {renderCells()}
+                    </div>
                 </div>
             </div>
 
@@ -297,8 +299,8 @@ export default function CalendarPage() {
                                 }`}>
                                 <div className="flex items-start justify-between mb-4">
                                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${event.type === 'meeting'
-                                            ? "bg-primary/10 text-primary"
-                                            : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+                                        ? "bg-primary/10 text-primary"
+                                        : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
                                         }`}>
                                         <span className="material-icons-outlined">
                                             {event.type === 'meeting' ? 'videocam' : 'task_alt'}
@@ -307,16 +309,16 @@ export default function CalendarPage() {
                                     <div className="flex flex-col items-end">
                                         {event.type === 'task' && event.priority && (
                                             <span className={`text-[10px] px-2 py-0.5 mb-1.5 rounded-md font-bold uppercase tracking-wider border ${event.priority === 'High' ? 'text-orange-600 bg-orange-50 border-orange-200 dark:border-orange-800 dark:text-orange-400 dark:bg-orange-900/20' :
-                                                    event.priority === 'Medium' ? 'text-yellow-600 bg-yellow-50 border-yellow-200 dark:border-yellow-800 dark:text-yellow-400 dark:bg-yellow-900/20' :
-                                                        'text-blue-600 bg-blue-50 border-blue-200 dark:border-blue-800 dark:text-blue-400 dark:bg-blue-900/20'
+                                                event.priority === 'Medium' ? 'text-yellow-600 bg-yellow-50 border-yellow-200 dark:border-yellow-800 dark:text-yellow-400 dark:bg-yellow-900/20' :
+                                                    'text-blue-600 bg-blue-50 border-blue-200 dark:border-blue-800 dark:text-blue-400 dark:bg-blue-900/20'
                                                 }`}>
                                                 {event.priority}
                                             </span>
                                         )}
                                         {event.type === 'task' && event.status && (
                                             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${event.status === 'Completed' ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
-                                                    : event.status === 'In Progress' ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300"
-                                                        : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                                                : event.status === 'In Progress' ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300"
+                                                    : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
                                                 }`}>
                                                 {event.status}
                                             </span>

@@ -106,7 +106,7 @@ export default function ClientsPage() {
                 </div>
                 <button
                     onClick={() => setIsAdding(true)}
-                    className="flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-red-900/20 font-semibold"
+                    className="flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-red-900/20 font-semibold w-full md:w-auto mt-2 md:mt-0"
                 >
                     <span className="material-icons-outlined">add</span>
                     Add Client
