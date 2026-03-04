@@ -1,13 +1,21 @@
-import { type NextRequest } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { updateSession } from '@/utils/supabase/middleware'
 
 export async function middleware(request: NextRequest) {
-    const response = await updateSession(request);
+    try {
+        const response = await updateSession(request);
 
-    // Prevent sensitive dashboard data from being cached
-    response.headers.set('Cache-Control', 'no-store, max-age=0');
+        // Prevent sensitive dashboard data from being cached
+        response.headers.set('Cache-Control', 'no-store, max-age=0');
 
-    return response;
+        return response;
+    } catch (error) {
+        console.error('[Middleware] Error:', error);
+        // Fallback: redirect to login on any unhandled error
+        const url = request.nextUrl.clone();
+        url.pathname = '/login';
+        return NextResponse.redirect(url);
+    }
 }
 
 export const config = {
