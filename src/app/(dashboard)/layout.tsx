@@ -3,6 +3,7 @@ import UserMenu from "@/components/UserMenu";
 import NotificationBell from "@/components/NotificationBell";
 import Image from "next/image";
 import { createClient } from "@/utils/supabase/server";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 export default async function DashboardLayout({
     children,
@@ -50,7 +51,9 @@ export default async function DashboardLayout({
                 </header>
 
                 <div className="flex-1 overflow-y-auto px-4 pb-24 md:px-8 md:pb-8 scroll-smooth">
-                    {children}
+                    <ErrorBoundary>
+                        {children}
+                    </ErrorBoundary>
                 </div>
             </main>
         </div>

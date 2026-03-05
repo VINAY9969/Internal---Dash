@@ -3,41 +3,13 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
 
-type TaskStatus = "Pending" | "Missed" | "Completed";
-type TaskPriority = "Low" | "Medium" | "High";
-type UserRole = "Admin" | "Member";
-
-interface User {
-    id: string;
-    name: string;
-    role: UserRole;
-    avatar: string;
-}
-
-interface Task {
-    id: string;
-    title: string;
-    description: string;
-    dueDate: string;
-    status: TaskStatus;
-    priority: TaskPriority;
-    assigneeId: string;
-    assigneeName: string;
-    assigneeAvatar: string;
-    clientId?: string;
-    clientName?: string;
-    icon: string;
-    colorClass: string;
-}
-
-interface Client {
-    id: string;
-    name: string;
-}
+import { TaskStatus, TaskPriority, UserRole, User, Task, Client } from "@/types";
+import { useToast } from "@/hooks/useToast";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 export default function TasksPage() {
     const supabase = createClient();
-    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const { currentUser } = useCurrentUser();
     const [teamMembers, setTeamMembers] = useState<User[]>([]);
     const [tasks, setTasks] = useState<Task[]>([]);
     const [isAdding, setIsAdding] = useState(false);
@@ -51,12 +23,7 @@ export default function TasksPage() {
     const [newTaskDueDate, setNewTaskDueDate] = useState("");
     const [newTaskAssigneeId, setNewTaskAssigneeId] = useState("");
     const [newTaskClientId, setNewTaskClientId] = useState("");
-    const [notification, setNotification] = useState<{ msg: string, type: 'error' | 'success' } | null>(null);
-
-    const showMessage = (msg: string, type: 'error' | 'success') => {
-        setNotification({ msg, type });
-        setTimeout(() => setNotification(null), 4000);
-    };
+    const { notification, showMessage } = useToast();
 
     const loadData = async () => {
         const { data: { user } } = await supabase.auth.getUser();
@@ -66,8 +33,6 @@ export default function TasksPage() {
         const { data: profiles } = await supabase.from('profiles').select('*');
         if (profiles) {
             setTeamMembers(profiles as User[]);
-            const current = profiles.find(p => p.id === user.id);
-            if (current) setCurrentUser(current as User);
         }
 
         // Fetch clients
@@ -96,12 +61,15 @@ export default function TasksPage() {
                     id: t.id,
                     title: t.title,
                     description: t.description || "",
+                    due_date: t.due_date,
                     dueDate: t.due_date,
                     status: currentStatus,
                     priority: t.priority as TaskPriority,
+                    assignee_id: t.assignee_id,
                     assigneeId: t.assignee_id,
                     assigneeName: (t.profiles as any)?.name || 'Unknown',
                     assigneeAvatar: (t.profiles as any)?.avatar || '',
+                    client_id: t.client_id,
                     clientId: t.client_id,
                     clientName: (t.clients as any)?.name,
                     icon: currentStatus === "Missed" ? "warning" : "task",
@@ -396,9 +364,9 @@ export default function TasksPage() {
                                                     <span className="text-[11px] font-medium text-gray-600 dark:text-gray-400">{task.assigneeName}</span>
                                                 </div>
                                                 <div className="flex items-center gap-3">
-                                                    {currentUser.role === 'Admin' && task.status !== 'Completed' && (
+                                                    {currentUser?.role === 'Admin' && task.status !== 'Completed' && (
                                                         <button
-                                                            onClick={(e) => markAsCompleted(task.id, task.assigneeId, task.title, e)}
+                                                            onClick={(e) => markAsCompleted(task.id, task.assignee_id, task.title, e)}
                                                             className="text-[10px] font-bold text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 px-2 py-1 rounded transition-colors flex items-center gap-1 uppercase tracking-wider"
                                                         >
                                                             <span className="material-icons-round text-xs">done_all</span>
@@ -407,14 +375,14 @@ export default function TasksPage() {
                                                     )}
                                                     <div className="flex items-center gap-1.5 text-gray-400">
                                                         <span className="material-icons-round text-[14px]">event</span>
-                                                        <span className="text-[11px] font-medium">{new Date(task.dueDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                                                        <span className="text-[11px] font-medium">{new Date(task.due_date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
 
                                         {/* Admin Delete Button */}
-                                        {currentUser.role === 'Admin' && (
+                                        {currentUser?.role === 'Admin' && (
                                             <button
                                                 onClick={(e) => deleteTask(task.id, e)}
                                                 className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 p-1.5 bg-white dark:bg-gray-800 text-gray-400 hover:text-red-500 border border-gray-200 dark:border-gray-700 shadow-sm transition-all rounded-full hover:bg-red-50 dark:hover:bg-red-900/20 z-10"
@@ -486,7 +454,7 @@ export default function TasksPage() {
                                                 </div>
                                                 <div className="flex items-center gap-1.5 text-gray-400">
                                                     <span className="material-icons-round text-[14px]">event</span>
-                                                    <span className="text-[11px] font-medium">{new Date(task.dueDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                                                    <span className="text-[11px] font-medium">{new Date(task.due_date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -501,7 +469,7 @@ export default function TasksPage() {
                     <div className="bg-surface-light dark:bg-surface-dark rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col items-center justify-center">
                         <div className="w-full text-left mb-4">
                             <h3 className="text-lg font-bold text-gray-900 dark:text-white">Task Summary</h3>
-                            {currentUser.role !== 'Admin' && <p className="text-xs text-gray-500 mt-1">Showing your personal load</p>}
+                            {currentUser?.role !== 'Admin' && <p className="text-xs text-gray-500 mt-1">Showing your personal load</p>}
                         </div>
 
                         <div className="w-full space-y-4">

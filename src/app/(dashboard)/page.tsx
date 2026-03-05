@@ -4,19 +4,23 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
 import Image from "next/image";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
+import { useToast } from "@/hooks/useToast";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { Meeting, Task } from "@/types";
 
 export default function Dashboard() {
   const supabase = createClient();
+  const { currentUser } = useCurrentUser();
+  const { notification, showMessage } = useToast();
   const [stats, setStats] = useState({
     total: 0,
     completed: 0,
     missed: 0,
     pending: 0
   });
-  const [teamActivity, setTeamActivity] = useState<any[]>([]);
-  const [recentTasks, setRecentTasks] = useState<any[]>([]);
-  const [currentUser, setCurrentUser] = useState<any>(null);
-  const [upcomingMeetings, setUpcomingMeetings] = useState<any[]>([]);
+  const [teamActivity, setTeamActivity] = useState<Task[]>([]);
+  const [recentTasks, setRecentTasks] = useState<Task[]>([]);
+  const [upcomingMeetings, setUpcomingMeetings] = useState<Meeting[]>([]);
 
   // Scheduling state
   const [isScheduling, setIsScheduling] = useState(false);
@@ -28,12 +32,6 @@ export default function Dashboard() {
   // Time Tracker state
   const [time, setTime] = useState(0);
   const [isActive, setIsActive] = useState(false);
-  const [notification, setNotification] = useState<{ msg: string, type: 'error' | 'success' } | null>(null);
-
-  const showMessage = (msg: string, type: 'error' | 'success') => {
-    setNotification({ msg, type });
-    setTimeout(() => setNotification(null), 4000);
-  };
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
@@ -70,10 +68,6 @@ export default function Dashboard() {
     const loadDashboardData = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-
-      // Fetch profile for role
-      const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single();
-      if (profile) setCurrentUser(profile);
 
       // Fetch all tasks for stats
       const { data: allTasks } = await supabase.from('tasks').select('*, profiles:assignee_id(name, avatar)').order('created_at', { ascending: false });
