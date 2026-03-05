@@ -125,6 +125,7 @@ export default function NotificationBell() {
         switch (type) {
             case 'task_assigned': return 'assignment';
             case 'meeting_scheduled': return 'event';
+            case 'deadline_reminder': return 'alarm';
             default: return 'notifications';
         }
     };
@@ -133,6 +134,7 @@ export default function NotificationBell() {
         switch (type) {
             case 'task_assigned': return 'text-blue-500 bg-blue-50 dark:bg-blue-900/20';
             case 'meeting_scheduled': return 'text-red-500 bg-red-50 dark:bg-red-900/20';
+            case 'deadline_reminder': return 'text-amber-500 bg-amber-50 dark:bg-amber-900/20';
             default: return 'text-primary bg-primary/10';
         }
     };

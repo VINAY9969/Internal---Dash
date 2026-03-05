@@ -3,19 +3,16 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { useRouter } from "next/navigation";
-
-interface Client {
-    id: string;
-    name: string;
-    email: string;
-    company: string;
-    description?: string;
-    created_at: string;
-}
+import { useToast } from "@/hooks/useToast";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { Client } from "@/types";
 
 export default function ClientsPage() {
     const supabase = createClient();
     const router = useRouter();
+    const { isAdmin, loading: userLoading } = useCurrentUser();
+    const { notification, showMessage } = useToast();
+
     const [clients, setClients] = useState<Client[]>([]);
     const [isAdding, setIsAdding] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -23,28 +20,12 @@ export default function ClientsPage() {
     const [newClientName, setNewClientName] = useState("");
     const [newClientEmail, setNewClientEmail] = useState("");
     const [newClientCompany, setNewClientCompany] = useState("");
+    const [newClientPhone, setNewClientPhone] = useState("");
+    const [newClientAddress, setNewClientAddress] = useState("");
     const [newClientDescription, setNewClientDescription] = useState("");
-    const [notification, setNotification] = useState<{ msg: string, type: 'error' | 'success' } | null>(null);
-
-    const showMessage = (msg: string, type: 'error' | 'success') => {
-        setNotification({ msg, type });
-        setTimeout(() => setNotification(null), 4000);
-    };
 
     const loadClients = async () => {
         setLoading(true);
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-            const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-            if (profile?.role !== 'Admin') {
-                router.replace('/');
-                return;
-            }
-        } else {
-            router.replace('/login');
-            return;
-        }
-
         const { data } = await supabase
             .from('clients')
             .select('*')
@@ -55,8 +36,14 @@ export default function ClientsPage() {
     };
 
     useEffect(() => {
-        loadClients();
-    }, []);
+        if (!userLoading) {
+            if (!isAdmin) {
+                router.replace('/');
+            } else {
+                loadClients();
+            }
+        }
+    }, [isAdmin, userLoading, router]);
 
     const handleAddClient = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -66,6 +53,8 @@ export default function ClientsPage() {
             name: newClientName,
             email: newClientEmail,
             company: newClientCompany,
+            phone: newClientPhone,
+            address: newClientAddress,
             description: newClientDescription
         });
 
@@ -75,6 +64,8 @@ export default function ClientsPage() {
             setNewClientName("");
             setNewClientEmail("");
             setNewClientCompany("");
+            setNewClientPhone("");
+            setNewClientAddress("");
             setNewClientDescription("");
             setIsAdding(false);
         } else {
@@ -93,9 +84,11 @@ export default function ClientsPage() {
         }
     };
 
-    if (loading) {
+    if (userLoading || loading) {
         return <div className="p-8 text-center text-gray-500">Loading clients...</div>;
     }
+
+    if (!isAdmin) return null;
 
     return (
         <>
@@ -128,7 +121,7 @@ export default function ClientsPage() {
 
             {isAdding && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-                    <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 w-full max-w-md shadow-2xl border border-gray-100 dark:border-gray-700 animate-in zoom-in duration-300">
+                    <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 w-full max-w-md shadow-2xl border border-gray-100 dark:border-gray-700 animate-in zoom-in duration-300 max-h-[90vh] overflow-y-auto">
                         <div className="flex justify-between items-center mb-6">
                             <h2 className="text-xl font-bold text-gray-900 dark:text-white">Add New Client</h2>
                             <button onClick={() => setIsAdding(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
@@ -146,15 +139,26 @@ export default function ClientsPage() {
                                     onChange={(e) => setNewClientName(e.target.value)}
                                 />
                             </div>
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1">Email Address</label>
-                                <input
-                                    type="email"
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-red-600 outline-none transition-all"
-                                    placeholder="contact@example.com"
-                                    value={newClientEmail}
-                                    onChange={(e) => setNewClientEmail(e.target.value)}
-                                />
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1">Email</label>
+                                    <input
+                                        type="email"
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-red-600 outline-none transition-all"
+                                        placeholder="contact@email.com"
+                                        value={newClientEmail}
+                                        onChange={(e) => setNewClientEmail(e.target.value)}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1">Phone</label>
+                                    <input
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-red-600 outline-none transition-all"
+                                        placeholder="+1 234 567 890"
+                                        value={newClientPhone}
+                                        onChange={(e) => setNewClientPhone(e.target.value)}
+                                    />
+                                </div>
                             </div>
                             <div>
                                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1">Company</label>
@@ -166,13 +170,22 @@ export default function ClientsPage() {
                                 />
                             </div>
                             <div>
+                                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1">Address</label>
+                                <input
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-red-600 outline-none transition-all"
+                                    placeholder="123 Main St, City, Country"
+                                    value={newClientAddress}
+                                    onChange={(e) => setNewClientAddress(e.target.value)}
+                                />
+                            </div>
+                            <div>
                                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1">Description</label>
                                 <textarea
                                     className="w-full px-4 py-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-red-600 outline-none transition-all"
                                     placeholder="Optional description about the client"
                                     value={newClientDescription}
                                     onChange={(e) => setNewClientDescription(e.target.value)}
-                                    rows={3}
+                                    rows={2}
                                 />
                             </div>
                             <button type="submit" className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-red-900/20 transition-all mt-4">
@@ -201,21 +214,33 @@ export default function ClientsPage() {
                         <p className="text-gray-500 dark:text-gray-400 text-sm font-medium mb-4">{client.company || 'Private Individual'}</p>
 
                         {client.description && (
-                            <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-2">
-                                {client.description}
+                            <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-2 italic">
+                                "{client.description}"
                             </p>
                         )}
 
-                        <div className="space-y-2 border-t border-gray-50 dark:border-gray-700 pt-4">
+                        <div className="space-y-3 border-t border-gray-50 dark:border-gray-700 pt-4">
                             {client.email && (
                                 <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400 text-sm">
                                     <span className="material-icons-outlined text-base">mail_outline</span>
                                     <span className="truncate">{client.email}</span>
                                 </div>
                             )}
-                            <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400 text-sm">
-                                <span className="material-icons-outlined text-base">calendar_today</span>
-                                <span>Joined {new Date(client.created_at).toLocaleDateString()}</span>
+                            {client.phone && (
+                                <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400 text-sm">
+                                    <span className="material-icons-outlined text-base">phone</span>
+                                    <span>{client.phone}</span>
+                                </div>
+                            )}
+                            {client.address && (
+                                <div className="flex items-start gap-3 text-gray-500 dark:text-gray-400 text-sm">
+                                    <span className="material-icons-outlined text-base shrink-0 mt-0.5">location_on</span>
+                                    <span className="line-clamp-2">{client.address}</span>
+                                </div>
+                            )}
+                            <div className="flex items-center gap-3 text-gray-400 dark:text-gray-500 text-[10px] font-medium pt-1">
+                                <span className="material-icons-outlined text-sm">calendar_today</span>
+                                <span>Added {new Date(client.created_at).toLocaleDateString()}</span>
                             </div>
                         </div>
                     </div>
